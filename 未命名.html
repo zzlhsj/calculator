@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 手机适配核心：自动缩放、全屏显示 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>膜尺寸计算器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        body {
+            max-width: 420px;
+            margin: 30px auto;
+            padding: 0 15px;
+            background: #f5f7fa;
+        }
+        .box {
+            background: #ffffff;
+            padding: 25px 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        h2 {
+            text-align: center;
+            margin-top: 0;
+            font-size: 20px;
+            color: #222;
+        }
+        .item {
+            margin: 14px 0;
+        }
+        label {
+            display: inline-block;
+            width: 105px;
+            font-size: 15px;
+            color: #444;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-top: 4px;
+        }
+        /* 按钮样式 */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin: 18px 0;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        #calcBtn {
+            background: #0099ff;
+            color: white;
+        }
+        #calcBtn:hover {
+            background: #0080e0;
+        }
+        #clearBtn {
+            background: #f1f1f1;
+            color: #555;
+        }
+        #clearBtn:hover {
+            background: #e0e0e0;
+        }
+
+        /* 结果高亮样式 */
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fdf5f5;
+            border-radius: 8px;
+            border-left: 4px solid #ff4444;
+        }
+        .result-title {
+            font-size: 15px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+        .result-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff2222;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>膜尺寸计算器（厘米）</h2>
+
+    <div class="item">
+        <label>盒子长度：</label>
+        <input type="text" id="l" placeholder="请输入数字">
+    </div>
+    <div class="item">
+        <label>盒子宽度：</label>
+        <input type="text" id="w" placeholder="请输入数字">
+    </div>
+    <div class="item">
+        <label>盒子高度：</label>
+        <input type="text" id="h" placeholder="请输入数字">
+    </div>
+
+    <!-- 双按钮：计算 + 一键清空 -->
+    <div class="btn-group">
+        <button id="calcBtn" onclick="calc()">计算</button>
+        <button id="clearBtn" onclick="clearAll()">清空</button>
+    </div>
+
+    <!-- 高亮结果区域 -->
+    <div class="result-box">
+        <div class="result-title">膜宽度：</div>
+        <div class="result-value" id="wRes">0.00</div>
+    </div>
+    <div class="result-box" style="margin-top:10px;">
+        <div class="result-title">膜长度：</div>
+        <div class="result-value" id="lRes">0.00</div>
+    </div>
+</div>
+
+<script>
+// 计算功能
+function calc() {
+    let a = parseFloat(document.getElementById('l').value.trim());
+    let b = parseFloat(document.getElementById('w').value.trim());
+    let c = parseFloat(document.getElementById('h').value.trim());
+
+    if (isNaN(a) || isNaN(b) || isNaN(c) || a <= 0 || b <= 0 || c <= 0) {
+        alert("输入错误：请输入大于0的有效小数！");
+        return;
+    }
+
+    let arr = [a, b, c].sort((x, y) => y - x);
+    let boxLength = arr[0];
+    let boxWidth = arr[1];
+    let boxHeight = arr[2];
+
+    let overlapW = 0;
+    let overlapL = 0;
+    let special = false;
+
+    // 特殊情况
+    let diffWH = Math.abs(boxWidth - boxHeight);
+    let maxWH = Math.max(boxWidth, boxHeight);
+
+    if (diffWH <= 0.5 && maxWH >= 2.5 && maxWH <= 5) {
+        overlapW = 1.5; overlapL = 1.5; special = true;
+    } else if (diffWH <= 0.5 && maxWH > 5 && maxWH <= 6.5) {
+        overlapW = 1.8; overlapL = 1.8; special = true;
+    } else if (diffWH <= 1.0 && maxWH > 6.5 && maxWH <= 10) {
+        overlapW = 2.0; overlapL = 2.0; special = true;
+    } else if (diffWH <= 1.0 && maxWH > 10) {
+        overlapW = 2.5; overlapL = 2.5; special = true;
+    }
+
+    // 普通情况
+    if (!special) {
+        let h = boxHeight;
+        // 膜宽重叠
+        if (h > 1 && h <= 1.8) overlapW = h - 0.3;
+        else if (h > 1.8 && h <= 3.5) overlapW = 1.5;
+        else if (h > 3.5 && h <= 5) overlapW = 1.8;
+        else if (h > 5 && h <= 6.5) overlapW = 2.0;
+        else if (h > 6.5 && h <= 6.9) overlapW = 2.5;
+        else if (h > 6.9 && h < 12) overlapW = 3.0;
+        else if (h >= 12 && h < 15) overlapW = 3.5;
+        else if (h >= 15) overlapW = 4.0;
+        else { alert("高度必须大于1厘米！"); return; }
+
+        // 膜长重叠
+        if (h > 1 && h <= 1.8) overlapL = h - 0.3;
+        else if (h > 1.8 && h <= 3.5) overlapL = 1.5;
+        else if (h > 3.5 && h <= 6) overlapL = 1.8;
+        else if (h > 6 && h <= 6.9) overlapL = 2.0;
+        else if (h > 6.9 && h <= 10) overlapL = 2.5;
+        else if (h > 10) overlapL = 3.0;
+        else { alert("高度必须大于1厘米！"); return; }
+    }
+
+    // 最终结果
+    let 膜宽度 = boxLength + boxHeight + overlapW;
+    let 膜长度 = (boxWidth + boxHeight) * 2 + overlapL;
+
+    document.getElementById('wRes').innerText = 膜宽度.toFixed(2) + " cm";
+    document.getElementById('lRes').innerText = 膜长度.toFixed(2) + " cm";
+}
+
+// 一键清空功能
+function clearAll() {
+    document.getElementById('l').value = "";
+    document.getElementById('w').value = "";
+    document.getElementById('h').value = "";
+    document.getElementById('wRes').innerText = "0.00";
+    document.getElementById('lRes').innerText = "0.00";
+}
+</script>
+</body>
+</html>
